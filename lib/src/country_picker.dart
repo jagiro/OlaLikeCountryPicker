@@ -27,7 +27,7 @@ class _CountryPickerWidget extends StatefulWidget {
   /// how much drag extent is necessary to expand the sheet
   final double dismissThreshold;
 
-  final OnCountrySelectedCallback onSelected;
+  final OnCountrySelectedCallback? onSelected;
 
   final BuildContext context;
 
@@ -38,18 +38,18 @@ class _CountryPickerWidget extends StatefulWidget {
   final CountryPicker countryPickerUtil;
 
   const _CountryPickerWidget({
-    Key key,
+    Key? key,
     this.dismissThreshold = 50,
-    this.onSelected,
-    this.context,
-    this.countryListView,
-    this.countryPickerUtil,
-  })  : assert(onSelected != null),
-        super(key: key);
+    required this.onSelected,
+    required this.context,
+    required this.countryListView,
+    required this.countryPickerUtil,
+  }) : super(key: key);
 
   @override
   State<StatefulWidget> createState() {
-    return _CountryPickerWidgetState(this.countryListView, context);
+    return _CountryPickerWidgetState(context,
+        countryListView: this.countryListView);
   }
 }
 
@@ -57,11 +57,11 @@ class CustomScrollPhysics extends ScrollPhysics {
   final _CountryPickerWidgetState countryPickerWidgetState;
 
   const CustomScrollPhysics(
-      {this.countryPickerWidgetState, ScrollPhysics parent})
+      {required this.countryPickerWidgetState, ScrollPhysics? parent})
       : super(parent: parent);
 
   @override
-  CustomScrollPhysics applyTo(ScrollPhysics ancestor) => CustomScrollPhysics(
+  CustomScrollPhysics applyTo(ScrollPhysics? ancestor) => CustomScrollPhysics(
       countryPickerWidgetState: countryPickerWidgetState,
       parent: buildParent(ancestor));
 
@@ -84,7 +84,7 @@ class CustomScrollPhysics extends ScrollPhysics {
   bool shouldAcceptUserOffset(ScrollMetrics position) => true;
 
   @override
-  Simulation createBallisticSimulation(
+  Simulation? createBallisticSimulation(
       ScrollMetrics position, double velocity) {
     if (_describeFlingGesture(velocity) == _FlingGestureKind.fling_up) {
       if (position.pixels == 0.0 &&
@@ -172,17 +172,21 @@ class _CountryPickerWidgetState extends State<_CountryPickerWidget> {
 
   CountryListView countryListView;
 
-  _CountryPickerWidgetState(CountryListView countryListView, context) {
+  _CountryPickerWidgetState(context,
+      {required this.countryListView,
+      this.maxHeight = 0,
+      this.minHeight = 0,
+      this.height = 0}) {
     maxHeight =
         MediaQuery.of(context).size.height - MediaQuery.of(context).padding.top;
     minHeight = 240;
     height = minHeight;
 
-    if (countryListView == null) {
-      this.countryListView = CountryListView();
-    } else {
-      this.countryListView = countryListView;
-    }
+    // if (countryListView == null) {
+    //   this.countryListView = CountryListView();
+    // } else {
+    //   this.countryListView = countryListView;
+    // }
     // Attribute scrollPhysics must be of type CustomScrollPhysics when list view is
     // provided by user
     this.countryListView.scrollPhysics =
@@ -237,10 +241,10 @@ class _CountryPickerWidgetState extends State<_CountryPickerWidget> {
   }
 
   _handleOnCountrySelect(Country country) {
-    if (widget.countryPickerUtil != null) {
-      widget.countryPickerUtil.dismiss();
+    widget.countryPickerUtil.dismiss();
+    if (widget.onSelected != null) {
+      widget.onSelected!(country);
     }
-    widget.onSelected(country);
   }
 
   @override
@@ -302,45 +306,38 @@ class _CountryPickerWidgetState extends State<_CountryPickerWidget> {
 
 class CountryPicker {
   /// Overlay Entry to display [_CountryPickerWidget] over the app.
-  OverlayEntry overlayEntry;
+  late OverlayEntry overlayEntry;
 
   /// Actual [CountryListView] view to be used in [_CountryPickerWidget].
-  CountryListView countryListView;
+  CountryListView countryListView = CountryListView();
 
   /// Called when country has been selected.
-  OnCountrySelectedCallback _onCountrySelected;
+  OnCountrySelectedCallback? onCountrySelected;
 
   /// Title above [CountryListView] in [CountryPicker] widget.
   ///
   ///  By default titleText is "Select your Country"
-  String titleText = 'Select Your Country';
+  String titleText;
 
   /// Determines whether the [titleText] will be visible above the
   /// [CountryListView] widget.
-  bool showTitle = true;
+  bool showTitle;
 
-  CountryPicker({
-    OnCountrySelectedCallback onCountrySelected,
-    String titleText,
-    bool showTitle,
-  }) {
-    this.countryListView = CountryListView();
-    this._onCountrySelected = onCountrySelected;
-    this.titleText = titleText ?? this.titleText;
-    this.showTitle = showTitle ?? this.showTitle;
-  }
+  CountryPicker(
+      {this.onCountrySelected,
+      this.titleText = 'Select Your Country',
+      this.showTitle = true});
 
   void setCountryListView(CountryListView countryListView) {
-    assert(
-        countryListView.onSelected == null || this._onCountrySelected == null);
+    assert(countryListView.onSelected == null);
     this.countryListView = countryListView;
     if (countryListView.onSelected != null)
-      this._onCountrySelected = countryListView.onSelected;
+      this.onCountrySelected = countryListView.onSelected;
   }
 
   void launch(BuildContext context) {
     overlayEntry = new OverlayEntry(builder: _builder);
-    Overlay.of(context).insert(overlayEntry);
+    Overlay.of(context)?.insert(overlayEntry);
   }
 
   void dismiss() {
@@ -350,7 +347,7 @@ class CountryPicker {
   Widget _builder(BuildContext context) {
     return _CountryPickerWidget(
       context: context,
-      onSelected: _onCountrySelected,
+      onSelected: onCountrySelected,
       countryPickerUtil: this,
       countryListView: countryListView,
     );
