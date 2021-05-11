@@ -50,7 +50,7 @@ class CountryListView extends StatefulWidget {
   final Color backgroundColor;
 
   /// Called when the country has been selected
-  OnCountrySelectedCallback onSelected;
+  OnCountrySelectedCallback? onSelected;
 
   /// builder for making own version of country list item e.g
   /// ```dart
@@ -69,7 +69,7 @@ class CountryListView extends StatefulWidget {
   /// When itemBuilder is provided by the application properties like
   /// [flagWidth], [flagHeight], [showFlag], [showDialCode], [itemTitleStyle]
   /// e.t.c won't work.
-  final ListItemBuilder itemBuilder;
+  final ListItemBuilder? itemBuilder;
 
   /// It is base path where all the images(.png) of all the flags are present with filename as their
   /// country codes
@@ -85,10 +85,10 @@ class CountryListView extends StatefulWidget {
   final String dialCodePrefix;
 
   /// It gives application an opportunity to give style to title of the country in listItem
-  final TextStyle itemTitleStyle;
+  final TextStyle? itemTitleStyle;
 
   /// It gives application an opportunity to give style to dialCode of the country in listItem
-  final TextStyle dialCodeStyle;
+  final TextStyle? dialCodeStyle;
 
   final ListItemFlagTitleCodeOrder flagTitleCodeOrder;
 
@@ -96,29 +96,30 @@ class CountryListView extends StatefulWidget {
 
   final bool shrinkWrap;
 
-  ScrollPhysics scrollPhysics;
+  ScrollPhysics? scrollPhysics;
 
-  final ScrollController scrollController;
-  CountryListView({
-    Key key,
-    this.countryJsonList = countryCodes,
-    this.backgroundColor = Colors.white,
-    this.onSelected,
-    this.itemBuilder,
-    this.flagBasePath = "assets/images/flags/",
-    this.flagWidth = 25,
-    this.flagHeight = 25,
-    this.showFlag = true,
-    this.showDialCode = true,
-    this.dialCodePrefix = '+',
-    this.itemTitleStyle,
-    this.dialCodeStyle,
-    this.flagTitleCodeOrder = ListItemFlagTitleCodeOrder.flagToTitleToDialCode,
-    this.scrollPhysics,
-    this.primary = false,
-    this.scrollController,
-    this.shrinkWrap = false
-  })  : countries = countryJsonList
+  final ScrollController? scrollController;
+  CountryListView(
+      {Key? key,
+      this.countryJsonList = countryCodes,
+      this.backgroundColor = Colors.white,
+      this.onSelected,
+      this.itemBuilder,
+      this.flagBasePath = "assets/images/flags/",
+      this.flagWidth = 25,
+      this.flagHeight = 25,
+      this.showFlag = true,
+      this.showDialCode = true,
+      this.dialCodePrefix = '+',
+      this.itemTitleStyle,
+      this.dialCodeStyle,
+      this.flagTitleCodeOrder =
+          ListItemFlagTitleCodeOrder.flagToTitleToDialCode,
+      this.scrollPhysics,
+      this.primary = false,
+      this.scrollController,
+      this.shrinkWrap = false})
+      : countries = countryJsonList
             .map((countryData) => Country.fromJson(countryData))
             .toList(),
         super(key: key);
@@ -144,10 +145,10 @@ class _CountryListViewState extends State<CountryListView> {
   Widget _buildListItem(BuildContext context, int index, Country country) {
     if (widget.itemBuilder != null) {
       // Use itemBuilder by the application, if provided.
-      return widget.itemBuilder(context, index, country);
+      return widget.itemBuilder!(context, index, country);
     } else {
-      Widget leadingWidget;
-      Widget trailingWidget;
+      Widget? leadingWidget;
+      Widget? trailingWidget;
       String fullDialCode;
       fullDialCode = widget.dialCodePrefix + country.dialCode;
       if (widget.flagTitleCodeOrder ==
@@ -177,7 +178,9 @@ class _CountryListViewState extends State<CountryListView> {
           ),
           trailing: trailingWidget,
           onTap: () {
-            widget.onSelected(country);
+            if (widget.onSelected != null) {
+              widget.onSelected!(country);
+            }
           });
     }
   }
