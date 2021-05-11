@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../ola_like_country_picker.dart';
 import 'country_picker.dart';
 
 class ExampleWidget extends StatefulWidget {
@@ -10,7 +11,7 @@ class ExampleWidget extends StatefulWidget {
 }
 
 class ExampleWidgetState extends State<ExampleWidget> {
-  CountryPicker c;
+  CountryPicker c = CountryPicker();
 
   @override
   void initState() {
