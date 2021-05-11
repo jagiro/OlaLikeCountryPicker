@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:ola_like_country_picker/ola_like_country_picker.dart';
-import 'package:ola_like_country_picker/src/country_picker.dart';
 
 void main() => runApp(MyApp());
 
@@ -18,14 +17,14 @@ class MyApp extends StatelessWidget {
 }
 
 class MyHomePage extends StatefulWidget {
-  MyHomePage({Key key, this.title}) : super(key: key);
+  MyHomePage({Key? key, this.title = "hello"}) : super(key: key);
   final String title;
   @override
   _MyHomePageState createState() => _MyHomePageState();
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  CountryPicker c;
+  late CountryPicker c;
   Country country = Country.fromJson(countryCodes[94]);
 
   @override
