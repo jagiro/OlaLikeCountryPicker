@@ -1,15 +1,16 @@
 name: ola_like_country_picker
 description: A new Flutter package for country picker. ola_like_country_picker provides a bottom sheet allowing a user to select a country(with flag and dialcode)(optional) from a list.
 version: 0.1.1
-author: Nimish Bansal <nimish4july1998@gmail.com>
 homepage: https://github.com/nimishbansal/OlaLikeCountryPicker
 
 environment:
-  sdk: ">=2.12.2 <3.0.0"
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
 
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.13.0
 
 dev_dependencies:
   flutter_test:

@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'Models/country.dart';
 import 'country_listview.dart';
@@ -25,7 +25,7 @@ _FlingGestureKind _describeFlingGesture(double velocity) {
 
 class _CountryPickerWidget extends StatefulWidget {
   /// how much drag extent is necessary to expand the sheet
-  final double dismissThreshold;
+  final double dismissThreshold = 50;
 
   final OnCountrySelectedCallback? onSelected;
 
@@ -39,7 +39,6 @@ class _CountryPickerWidget extends StatefulWidget {
 
   const _CountryPickerWidget({
     Key? key,
-    this.dismissThreshold = 50,
     required this.onSelected,
     required this.context,
     required this.countryListView,
@@ -142,24 +141,24 @@ class CustomScrollPhysics extends ScrollPhysics {
 /// * https://stackoverflow.com/a/51119796/7698247
 class _CustomScrollBehavior extends ScrollBehavior {
   @override
-  Widget buildViewportChrome(
-      BuildContext context, Widget child, AxisDirection axisDirection) {
+  Widget buildOverscrollIndicator(
+      BuildContext context, Widget child, ScrollableDetails details) {
     return child;
   }
 }
 
 class _CountryPickerWidgetState extends State<_CountryPickerWidget> {
   /// Maximum Height of the Container in which the list view is wrapped
-  double maxHeight;
+  double maxHeight = 0;
 
   /// Minimum Height of the Container in which the list view is wrapped
-  double minHeight;
+  double minHeight = 0;
 
   /// Current height of Container in which list view is wrapped
   ///
   /// It is dynamic and changes linearly when it is being dragged and changes cubically
   ///  when flung or released.
-  double height;
+  double height = 0;
 
   /// true if container in which the list view is wrapped is moving
   bool motionUnderway = false;
@@ -173,10 +172,7 @@ class _CountryPickerWidgetState extends State<_CountryPickerWidget> {
   CountryListView countryListView;
 
   _CountryPickerWidgetState(context,
-      {required this.countryListView,
-      this.maxHeight = 0,
-      this.minHeight = 0,
-      this.height = 0}) {
+      {required this.countryListView}) {
     maxHeight =
         MediaQuery.of(context).size.height - MediaQuery.of(context).padding.top;
     minHeight = 240;
@@ -337,7 +333,7 @@ class CountryPicker {
 
   void launch(BuildContext context) {
     overlayEntry = new OverlayEntry(builder: _builder);
-    Overlay.of(context)?.insert(overlayEntry);
+    Overlay.of(context).insert(overlayEntry);
   }
 
   void dismiss() {
